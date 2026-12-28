@@ -14,7 +14,7 @@ from src.data import DefectDataset
 from src.metrics import choose_threshold, evaluate, finish_maps, image_scores
 from src.viz import Part, plot_heatmaps, plot_scores
 
-# The final test is missing on purpose: it is opened only once, in step 6.
+# The final test is missing on purpose: only src/final_test.py may open it, once.
 OPEN_PARTS = ("fit", "threshold", "validation")
 VALIDATION_RESULTS = REPORTS_DIR / "validation_results.csv"
 VALIDATION_PREDICTIONS = REPORTS_DIR / "validation_predictions.csv"
@@ -39,8 +39,9 @@ def load_part(
     part: str,
     raw_dir: Path = RAW_DIR,
     size: int = IMAGE_SIZE,
+    final: bool = False,
 ) -> Images:
-    if part not in OPEN_PARTS:
+    if part not in OPEN_PARTS and not (final and part == "test"):
         raise ValueError(f"Part {part!r} is not open: choose one of {OPEN_PARTS}")
     dataset = DefectDataset(split, category, part, raw_dir, size)
     items = [dataset[index] for index in range(len(dataset))]
@@ -178,6 +179,7 @@ def draw(
     judgement: Judgement,
     rebuilt: torch.Tensor | None = None,
     folder: Path = FIGURES_DIR,
+    source: str = "validation",
 ) -> list[Path]:
     """Save the score chart and the heatmaps for one model and one category."""
     threshold = judgement.results["threshold"]
@@ -200,6 +202,6 @@ def draw(
     plot_heatmaps(parts, heatmaps, low, high, f"{title}: {category}", CREDIT)
     chart = folder / f"{model}_{category}_scores.png"
     plot_scores(
-        validation.labels, judgement.scores, threshold, chart, f"{title}: {category} (validation)"
+        validation.labels, judgement.scores, threshold, chart, f"{title}: {category} ({source})"
     )
     return [heatmaps, chart]

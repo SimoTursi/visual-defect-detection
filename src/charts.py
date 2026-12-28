@@ -61,7 +61,9 @@ def title_for(predictions: pd.DataFrame, text: str) -> str:
     return f"{MODEL_NAMES[models[0]]}: {text}" if len(models) == 1 else text.capitalize()
 
 
-def plot_results(predictions: pd.DataFrame, output: Path) -> None:
+def plot_results(
+    predictions: pd.DataFrame, output: Path, source: str = "Validation images"
+) -> None:
     """The two numbers that matter on a production line, for each category."""
     categories = [name for name in CATEGORIES if name in set(predictions["category"])]
     figure, axes = plt.subplots(1, 2, figsize=(11, 1.1 * len(categories) + 1.9))
@@ -79,13 +81,15 @@ def plot_results(predictions: pd.DataFrame, output: Path) -> None:
         x=0.01, ha="left", fontsize=16, fontweight="bold", color=INK,
     )  # fmt: skip
     add_legend(figure, axes[0])
-    note = "Validation images. Black line: plausible range (95%), wide because the parts are few."
+    note = f"{source}. Black line: plausible range (95%), wide because the parts are few."
     figure.text(0.01, 0.015, note, fontsize=9.5, color=SOFT_INK)
     figure.tight_layout(rect=(0, 0.05, 1, 0.98), w_pad=3)
     save(figure, output)
 
 
-def plot_by_defect(predictions: pd.DataFrame, output: Path) -> None:
+def plot_by_defect(
+    predictions: pd.DataFrame, output: Path, source: str = "Validation images"
+) -> None:
     """Which kinds of defect are caught and which are missed."""
     defective = predictions[predictions["label"] == 1]
     categories = [name for name in CATEGORIES if name in set(defective["category"])]
@@ -111,8 +115,8 @@ def plot_by_defect(predictions: pd.DataFrame, output: Path) -> None:
         x=0.01, ha="left", fontsize=16, fontweight="bold", color=INK,
     )  # fmt: skip
     add_legend(figure, axes[0, 0])
-    figure.text(0.01, 0.008, "Defects caught, out of 100. Validation images.", fontsize=9.5,
-                color=SOFT_INK)  # fmt: skip
+    note = f"Defects caught, out of 100. {source}."
+    figure.text(0.01, 0.008, note, fontsize=9.5, color=SOFT_INK)
     figure.tight_layout(rect=(0, 0.02, 1, 0.99))
     save(figure, output)
 
