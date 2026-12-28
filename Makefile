@@ -39,7 +39,7 @@ final:   ## Open the final test: it really runs only once, then it shows the sav
 errors:  ## Draw every mistake PatchCore made in the final test, from the saved results
 	$(PYTHON) -m src.error_analysis
 
-cover:   ## Draw the two pictures that open the README, from the saved results
+cover:   ## Draw the pictures of the README and the summary, from the saved results
 	$(PYTHON) -m src.cover
 
 app:     ## Open the app in the browser (stop it with Ctrl+C)

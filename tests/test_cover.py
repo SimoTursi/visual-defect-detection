@@ -20,6 +20,6 @@ def test_typical_part_is_the_middle_caught_defect():
     not (RAW_DIR.exists() and list(ARTIFACTS_DIR.glob("final_maps_patchcore_*.npy"))),
     reason="needs the dataset and the saved heatmaps",
 )
-def test_both_pictures_are_drawn(tmp_path):
+def test_all_pictures_are_drawn(tmp_path):
     main(tmp_path)
-    assert {path.name for path in tmp_path.iterdir()} == {"hero.png", "idea.png"}
+    assert {path.name for path in tmp_path.iterdir()} == {"hero.png", "idea.png", "every_part.png"}

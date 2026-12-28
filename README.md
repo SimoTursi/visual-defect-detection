@@ -35,7 +35,7 @@ Final test on 196 photos the models had never seen, run once, with models and al
 
 **My conclusion:** useful today as a first filter that sends parts to a person. Not ready to reject parts alone.
 
-More: [final report](reports/final_report.md), with every mistake shown, and [comparison of the two models](reports/patchcore_vs_autoencoder.md).
+More: [one-page summary](reports/summary.md) in plain words, [final report](reports/final_report.md) with every mistake shown, and [comparison of the two models](reports/patchcore_vs_autoencoder.md).
 
 ## How it works
 

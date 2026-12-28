@@ -1,4 +1,4 @@
-"""Draw the two pictures that open the README: typical results, and the idea in three steps.
+"""Draw the pictures for quick readers: typical results, the idea, and every part as a dot.
 
 The parts are not hand-picked: for each product, the caught defect with the middle score in the
 final test. Uses only saved results. Run with: python -m src.cover
@@ -83,6 +83,39 @@ def plot_idea(good_photos: list[np.ndarray], case: dict, score: float, output: P
     save(figure, output)
 
 
+def plot_dots(table: pd.DataFrame, output: Path) -> None:
+    """One dot per part of the final test. The dark ones are the mistakes."""
+    defective, good = table[table["label"] == 1], table[table["label"] == 0]
+    missed, stopped = int((~defective["alarm"]).sum()), int(good["alarm"].sum())
+    groups = (
+        (len(defective), missed, "defective parts", f"{len(defective) - missed} caught", "missed"),
+        (len(good), stopped, "good parts", f"{len(good) - stopped} passed", "stopped by mistake"),
+    )
+    rows = 7
+    widths = [int(np.ceil(total / rows)) for total, *_ in groups]
+    figure, axes = plt.subplots(
+        1, 2, figsize=(12, 4.2), gridspec_kw={"width_ratios": [widths[0], max(widths[1], 9)]}
+    )
+    for axis, width, (total, mistakes, name, right, wrong) in zip(
+        axes, widths, groups, strict=True
+    ):
+        columns, lines = np.divmod(np.arange(total), rows)
+        colours = [INK] * mistakes + ["#b9c3d6"] * (total - mistakes)
+        axis.scatter(columns, -lines, s=190, color=colours)
+        axis.set_xlim(-0.6, max(width, 9) - 0.4)
+        axis.set_ylim(-rows + 0.4, 0.6)
+        axis.set_aspect("equal", anchor="NW")
+        axis.set_axis_off()
+        axis.set_title(f"{total} {name}\n", fontsize=17, weight="bold", color=INK, loc="left")
+        axis.text(-0.6, 0.85, f"{right}, {mistakes} {wrong}", fontsize=13, color=INK)
+    figure.text(
+        0.02, 0.04, "Each dot is one part of the final test. Dark dots are the mistakes.",
+        fontsize=12, color=SOFT_INK,
+    )  # fmt: skip
+    figure.subplots_adjust(left=0.02, right=0.99, top=0.8, bottom=0.1, wspace=0.08)
+    save(figure, output)
+
+
 def main(figures: Path = FIGURES_DIR, maps_folder: Path = ARTIFACTS_DIR) -> None:
     if not heatmaps_are_saved(maps_folder):
         return
@@ -101,7 +134,8 @@ def main(figures: Path = FIGURES_DIR, maps_folder: Path = ARTIFACTS_DIR) -> None
     number = CATEGORIES.index(IDEA_CATEGORY)
     score = 100 * chosen["ratio"].iloc[number]
     plot_idea(photos, cases[number], score, figures / "idea.png")
-    print(f"saved hero.png and idea.png in {figures}")
+    plot_dots(table, figures / "every_part.png")
+    print(f"saved hero.png, idea.png and every_part.png in {figures}")
 
 
 if __name__ == "__main__":
