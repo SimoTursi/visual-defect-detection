@@ -9,9 +9,23 @@ import math
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
-from torchvision.transforms.functional import gaussian_blur
 
 PASS_RATE = 0.95  # share of good parts that must pass without an alarm
+
+
+def blur(maps: torch.Tensor, sigma: float) -> torch.Tensor:
+    """Smooth maps (n, 1, height, width) with a Gaussian: first along rows, then along columns.
+
+    Same result as torchvision's gaussian_blur, which works in one pass with a 25x25 window. On
+    the CPU that needed so much memory for a whole batch that it froze an 8 GB Mac.
+    """
+    radius = math.ceil(3 * sigma)
+    steps = torch.arange(-radius, radius + 1, dtype=maps.dtype, device=maps.device)
+    weights = torch.exp(-(steps**2) / (2 * sigma**2))
+    weights = weights / weights.sum()
+    padded = torch.nn.functional.pad(maps, (radius,) * 4, mode="reflect")
+    rows = torch.nn.functional.conv2d(padded, weights.view(1, 1, 1, -1))
+    return torch.nn.functional.conv2d(rows, weights.view(1, 1, -1, 1))
 
 
 def finish_maps(maps: torch.Tensor, size: int, sigma: float = 4.0) -> torch.Tensor:
@@ -20,7 +34,7 @@ def finish_maps(maps: torch.Tensor, size: int, sigma: float = 4.0) -> torch.Tens
         maps.unsqueeze(1), size=(size, size), mode="bilinear", align_corners=False
     )
     if sigma > 0:
-        enlarged = gaussian_blur(enlarged, kernel_size=2 * math.ceil(3 * sigma) + 1, sigma=sigma)
+        enlarged = blur(enlarged, sigma)
     return enlarged.squeeze(1)
 
 

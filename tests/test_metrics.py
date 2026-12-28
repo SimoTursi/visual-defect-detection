@@ -1,10 +1,12 @@
 import numpy as np
 import pytest
 import torch
+from torchvision.transforms.functional import gaussian_blur
 
 from src.metrics import (
     alarm_report,
     auroc,
+    blur,
     choose_threshold,
     evaluate,
     finish_maps,
@@ -58,6 +60,12 @@ def test_image_score_is_the_worst_point():
     maps = np.zeros((2, 5, 5))
     maps[1, 2, 3] = 7
     assert image_scores(maps).tolist() == [0, 7]
+
+
+def test_blur_matches_torchvision():
+    maps = torch.rand(2, 1, 40, 50, generator=torch.Generator().manual_seed(0))
+    expected = gaussian_blur(maps, kernel_size=13, sigma=2.0)
+    assert torch.allclose(blur(maps, sigma=2.0), expected, atol=1e-5)
 
 
 def test_finish_maps_size_and_position():

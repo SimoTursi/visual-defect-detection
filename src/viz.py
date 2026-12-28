@@ -9,6 +9,8 @@ from matplotlib.colors import LinearSegmentedColormap
 
 GOOD_COLOUR = "#2a78d6"
 DEFECT_COLOUR = "#E4003A"
+MODEL_COLOURS = {"autoencoder": "#8c8c8c", "patchcore": "#4a3aa7"}  # grey for the baseline
+MODEL_NAMES = {"autoencoder": "Autoencoder", "patchcore": "PatchCore"}
 INK, SOFT_INK = "#191919", "#666666"
 
 # One colour that goes from invisible to solid: more colour = more suspicious.
@@ -23,6 +25,7 @@ class Part:
     mask: np.ndarray  # (height, width), 1 = defect
     heat: np.ndarray  # (height, width), the anomaly map
     caption: str
+    rebuilt: np.ndarray | None = None  # only the autoencoder has one
 
 
 def save(figure: plt.Figure, output: Path) -> None:
@@ -36,11 +39,17 @@ def plot_heatmaps(
 ) -> None:
     """Photo, true defect and model heatmap side by side, one row per part.
 
+    If the parts have a rebuilt photo, it is shown before the heatmap.
+
     All rows share the scale from `low` (no colour) to `high` (full colour). With a scale per
     image, even a perfect part would show a bright spot.
     """
     height = 2.7 * len(parts) + 1.5
-    figure, axes = plt.subplots(len(parts), 3, figsize=(8.6, height), squeeze=False)
+    names = ["Photo", "True defect", "What looks suspicious"]
+    if parts[0].rebuilt is not None:
+        names.insert(2, "Rebuilt by the model")
+    width = 2.7 * len(names) + 0.7
+    figure, axes = plt.subplots(len(parts), len(names), figsize=(width, height), squeeze=False)
     for row, part in zip(axes, parts, strict=True):
         grey = np.repeat(part.photo.mean(axis=2, keepdims=True), 3, axis=2)
         row[0].imshow(part.photo)
@@ -52,21 +61,27 @@ def plot_heatmaps(
                 0.5, -0.03, "no defect", ha="center", va="top", fontsize=10,
                 color=SOFT_INK, transform=row[1].transAxes,
             )  # fmt: skip
-        row[2].imshow(grey)  # grey photo, so the only colour is the heat
-        heat = row[2].imshow(part.heat, cmap=HEAT, vmin=low, vmax=high)
+        if part.rebuilt is not None:
+            row[2].imshow(part.rebuilt)
+        row[-1].imshow(grey)  # grey photo, so the only colour is the heat
+        heat = row[-1].imshow(part.heat, cmap=HEAT, vmin=low, vmax=high)
         row[0].set_ylabel(part.caption, fontsize=11, color=INK)
         for axis in row:
             axis.set_xticks([])
             axis.set_yticks([])
             axis.spines[:].set_visible(False)
-    names = ("Photo", "True defect", "What looks suspicious")
     for axis, name in zip(axes[0], names, strict=True):
         axis.set_title(name, fontsize=13, color=INK)
     figure.suptitle(title, fontsize=16, fontweight="bold", color=INK, y=1 - 0.15 / height)
     figure.subplots_adjust(
-        left=0.09, right=0.98, top=1 - 0.85 / height, bottom=0.65 / height, wspace=0.05, hspace=0.12
+        left=0.6 / width,
+        right=1 - 0.1 / width,
+        top=1 - 0.85 / height,
+        bottom=0.65 / height,
+        wspace=0.05,
+        hspace=0.12,
     )
-    bar_axis = figure.add_axes((0.72, 0.42 / height, 0.2, 0.1 / height))
+    bar_axis = figure.add_axes((1 - 2.3 / width, 0.42 / height, 1.7 / width, 0.1 / height))
     bar = figure.colorbar(heat, cax=bar_axis, orientation="horizontal")
     bar.set_ticks([low, high], labels=["normal", "very suspicious"])
     bar.ax.tick_params(length=0, labelsize=9, colors=SOFT_INK)
