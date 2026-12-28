@@ -85,8 +85,10 @@ In the app you choose a product, pick an example or upload a photo, and see the 
 
 Each change needs new photos to be judged fairly, because this final test has now been used.
 
-## Data and licence
+## Licences
 
-The images come from [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (Bergmann et al.), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for non-commercial use only. The dataset is not in this repo. The few figures and example photos that show its images are shared under the same licence. This is a non-commercial portfolio project.
+- **Code:** [MIT](LICENSE).
+- **Images:** they come from [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (Bergmann et al.) and are **not** covered by the MIT licence. The figures and example photos that show them are shared under the dataset's own licence, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for non-commercial use only. The dataset itself is not in this repo.
+- **Pretrained network:** downloaded from torchvision, not included here. Check its terms before any commercial use: see [models.md](docs/models.md).
 
-More on the data: [data.md](docs/data.md).
+This is a non-commercial portfolio project. More on the data: [data.md](docs/data.md).
