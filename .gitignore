@@ -1,0 +1,21 @@
+# Personal notes and assistant settings
+CLAUDE.md
+.claude/
+exercises/
+interview/
+
+# Dataset (CC BY-NC-SA 4.0, never redistributed here) and heavy generated files
+data/raw/
+artifacts/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# System
+.DS_Store
+.env
