@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.charts import count_alarms
-from src.config import ARTIFACTS_DIR, CREDIT, FIGURES_DIR, RAW_DIR
+from src.config import ARTIFACTS_DIR, CATEGORIES, CREDIT, FIGURES_DIR, RAW_DIR
 from src.data import load_image, load_mask
 from src.evaluation import VALIDATION_RESULTS, colour_range
 from src.final_test import FINAL_PREDICTIONS
@@ -25,6 +25,18 @@ def add_ratio(predictions: pd.DataFrame, thresholds: pd.Series) -> pd.DataFrame:
     """Score divided by the alarm level of its category, so all categories share one scale."""
     ratio = predictions["score"] / predictions["category"].map(thresholds)
     return predictions.assign(ratio=ratio)
+
+
+def heatmaps_are_saved(folder: Path = ARTIFACTS_DIR) -> bool:
+    """The final test heatmaps are too heavy for Git, so a new copy of the repo lacks them.
+
+    Making them again would mean opening the final test twice. The figures are in the repo already.
+    """
+    if all((folder / f"final_maps_{MODEL}_{name}.npy").exists() for name in CATEGORIES):
+        return True
+    print("Skipped: these figures need the final test heatmaps, which are not on this computer.")
+    print("The figures already in reports/figures/ were not changed.")
+    return False
 
 
 def load_mistakes(table: pd.DataFrame, limits: pd.DataFrame, chosen: pd.DataFrame) -> list[dict]:
@@ -88,7 +100,9 @@ def plot_gallery(cases: list[dict], output: Path, title: str, subtitle: str) -> 
     save(figure, output)
 
 
-def main(figures: Path = FIGURES_DIR) -> None:
+def main(figures: Path = FIGURES_DIR, maps_folder: Path = ARTIFACTS_DIR) -> None:
+    if not heatmaps_are_saved(maps_folder):
+        return
     limits = pd.read_csv(VALIDATION_RESULTS)
     limits = limits[limits["model"] == MODEL].set_index("category")
     table = pd.read_csv(FINAL_PREDICTIONS)

@@ -1,6 +1,8 @@
 import numpy as np
 import pandas as pd
+import pytest
 
+from src import cover, error_analysis
 from src.error_analysis import add_ratio, plot_gallery
 
 
@@ -23,3 +25,12 @@ def test_gallery_works_with_an_odd_number_of_cases(tmp_path):
     }
     plot_gallery([case] * 3, tmp_path / "gallery.png", "Title", "Subtitle")
     assert (tmp_path / "gallery.png").stat().st_size > 0
+
+
+@pytest.mark.parametrize("script", [error_analysis, cover])
+def test_a_new_copy_of_the_repo_skips_the_heatmap_figures(script, tmp_path, capsys):
+    figures, artifacts = tmp_path / "figures", tmp_path / "artifacts"
+    figures.mkdir()
+    script.main(figures, artifacts)
+    assert "Skipped" in capsys.readouterr().out
+    assert not list(figures.iterdir())
