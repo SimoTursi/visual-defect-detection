@@ -71,7 +71,9 @@ def wilson_interval(hits: int, total: int, z: float = 1.96) -> tuple[float, floa
     rate = hits / total
     centre = (rate + z**2 / (2 * total)) / (1 + z**2 / total)
     spread = z * math.sqrt(rate * (1 - rate) / total + z**2 / (4 * total**2)) / (1 + z**2 / total)
-    return max(0.0, centre - spread), min(1.0, centre + spread)
+    low = 0.0 if hits == 0 else centre - spread
+    high = 1.0 if hits == total else centre + spread
+    return low, high
 
 
 def alarm_report(labels: np.ndarray, scores: np.ndarray, threshold: float) -> dict[str, float]:

@@ -156,6 +156,20 @@ def pick_examples(labels: np.ndarray, scores: np.ndarray, threshold: float) -> l
     return examples
 
 
+def colour_range(
+    typical_good: float, threshold: float, labels: np.ndarray, scores: np.ndarray
+) -> tuple[float, float]:
+    """Where the heatmap colour starts and where it is full. The same rule suits every model.
+
+    Colour starts at the worst point of a typical good part, and is full at the score of a typical
+    caught defect. So a clear defect shows its centre, and a doubtful spot stays pale.
+    """
+    low = min(typical_good, 0.95 * threshold)
+    caught = scores[(labels == 1) & (scores > threshold)]
+    high = 2 * threshold - low
+    return low, max(high, float(np.median(caught))) if len(caught) else high
+
+
 def draw(
     model: str,
     title: str,
@@ -181,8 +195,9 @@ def draw(
             )
         )
     heatmaps = folder / f"{model}_{category}_heatmaps.png"
-    # The colour is tied to the alert threshold: it starts at half of it.
-    plot_heatmaps(parts, heatmaps, 0.5 * threshold, 1.5 * threshold, f"{title}: {category}", CREDIT)
+    typical_good = judgement.results["median_score_held_out"]
+    low, high = colour_range(typical_good, threshold, validation.labels, judgement.scores)
+    plot_heatmaps(parts, heatmaps, low, high, f"{title}: {category}", CREDIT)
     chart = folder / f"{model}_{category}_scores.png"
     plot_scores(
         validation.labels, judgement.scores, threshold, chart, f"{title}: {category} (validation)"

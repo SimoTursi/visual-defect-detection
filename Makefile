@@ -2,7 +2,7 @@ PYTHON := .venv/bin/python
 # Lets PyTorch use the CPU for the few operations the Mac GPU does not support.
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup device data duplicates split figures autoencoder charts test lint format all
+.PHONY: setup device data duplicates split figures autoencoder patchcore coreset charts test lint format all
 
 setup:   ## Create the virtual environment and install the pinned libraries
 	python3.11 -m venv .venv
@@ -23,8 +23,15 @@ split:   ## Create the data split once (an existing one is never replaced)
 autoencoder: ## Train and judge the baseline, for example: make autoencoder CATEGORY=bottle
 	$(PYTHON) -m src.train_autoencoder $(CATEGORY)
 
+patchcore: ## Build and judge PatchCore, for example: make patchcore CATEGORY=bottle
+	$(PYTHON) -m src.run_patchcore $(CATEGORY)
+
+coreset: ## Compare memory bank sizes, for example: make coreset CATEGORY=bottle
+	$(PYTHON) -m src.coreset_test $(CATEGORY)
+
 charts:  ## Draw the charts that compare the results on validation
 	$(PYTHON) -m src.charts
+	$(PYTHON) -m src.compare
 
 figures: ## Draw the figures in reports/figures/
 	$(PYTHON) -m src.figures
@@ -40,4 +47,4 @@ format:
 	$(PYTHON) -m ruff check --fix .
 	$(PYTHON) -m ruff format .
 
-all: data split figures autoencoder charts test  ## Grows with the project: training, evaluation and figures come next
+all: data split figures autoencoder patchcore charts test  ## Grows with the project: training, evaluation and figures come next
