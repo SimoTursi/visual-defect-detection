@@ -91,7 +91,12 @@ def plot_heatmaps(
 
 
 def plot_scores(
-    labels: np.ndarray, scores: np.ndarray, threshold: float, output: Path, title: str
+    labels: np.ndarray,
+    scores: np.ndarray,
+    threshold: float,
+    output: Path,
+    title: str,
+    axis_name: str = "Anomaly score (further right = more suspicious)",
 ) -> None:
     """One dot per part: good parts below, defective parts above, and the alert threshold."""
     labels, scores = np.asarray(labels), np.asarray(scores)
@@ -115,7 +120,7 @@ def plot_scores(
         )  # fmt: skip
     axis.set_ylim(-0.5, 1.75)
     axis.set_yticks([0, 1], labels=names, fontsize=11, color=INK)
-    axis.set_xlabel("Anomaly score (further right = more suspicious)", fontsize=11, color=SOFT_INK)
+    axis.set_xlabel(axis_name, fontsize=11, color=SOFT_INK)
     axis.set_title(title, fontsize=15, fontweight="bold", color=INK, loc="left", pad=12)
     axis.tick_params(length=0)
     axis.tick_params(axis="x", colors=SOFT_INK)

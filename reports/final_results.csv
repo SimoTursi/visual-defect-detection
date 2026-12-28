@@ -1,0 +1,7 @@
+model,category,image_auroc,pixel_auroc,threshold,defects_caught_pct,defects_caught_pct_low,defects_caught_pct_high,false_alarms_per_100,false_alarms_per_100_low,false_alarms_per_100_high
+autoencoder,bottle,0.95625,0.879662,0.0250644,81.25,64.6905,91.1106,0,0,27.754
+patchcore,bottle,1,0.986339,1.50613,100,89.2817,100,10,1.78757,40.4156
+autoencoder,pill,0.751317,0.936296,0.0140097,38.3562,28.0504,49.8261,7.69231,1.37101,33.3145
+patchcore,pill,0.961012,0.981563,1.88748,94.5205,86.7408,97.8488,15.3846,4.32573,42.2352
+autoencoder,capsule,0.751488,0.955031,0.00736715,33.9286,22.9198,47.0008,8.33333,1.48647,35.3886
+patchcore,capsule,0.974702,0.986076,1.36683,92.8571,83.0243,97.1874,16.6667,4.69641,44.8036
