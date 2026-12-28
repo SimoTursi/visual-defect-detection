@@ -37,11 +37,19 @@ def list_images(category: str, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def load_image(path: Path, size: int = IMAGE_SIZE) -> torch.Tensor:
-    """Load a photo as a (3, size, size) tensor with values from 0 to 1."""
-    with Image.open(path) as image:
-        resized = image.convert("RGB").resize((size, size), Image.Resampling.BILINEAR)
+def image_to_tensor(image: Image.Image, size: int = IMAGE_SIZE) -> torch.Tensor:
+    """Turn a photo into a (3, size, size) tensor with values from 0 to 1.
+
+    The app uses it too: a photo must be prepared exactly as in the tests, or scores change.
+    """
+    resized = image.convert("RGB").resize((size, size), Image.Resampling.BILINEAR)
     return torch.from_numpy(np.array(resized, dtype=np.float32) / 255).permute(2, 0, 1)
+
+
+def load_image(path: Path, size: int = IMAGE_SIZE) -> torch.Tensor:
+    """Load a photo from disk, ready for the models."""
+    with Image.open(path) as image:
+        return image_to_tensor(image, size)
 
 
 def load_mask(path: Path | None, size: int = IMAGE_SIZE) -> torch.Tensor:
